@@ -11,6 +11,7 @@ from promise import Promise
 from ...channel import MarkAsPaidStrategy
 from ...checkout.models import Checkout, CheckoutLine
 from ...core.exceptions import InsufficientStock
+from ...core.gift import GiftCardType
 from ...core.prices import quantize_price
 from ...core.taxes import (
     TaxDataError,
@@ -477,6 +478,33 @@ def test_note_in_created_order(checkout_with_item, address, customer_user, app):
         app=app,
     )
     assert order.customer_note == checkout_with_item.note
+
+
+def test_gift_message_and_card_type_in_created_order(
+    checkout_with_item, address, customer_user, app
+):
+    # given
+    checkout_with_item.shipping_address = address
+    checkout_with_item.billing_address = address
+    checkout_with_item.gift_message = "Happy birthday!"
+    checkout_with_item.gift_card_type = GiftCardType.BIRTHDAY
+    checkout_with_item.save()
+    manager = get_plugins_manager(allow_replica=False)
+
+    checkout_lines, unavailable_variant_pks = fetch_checkout_lines(checkout_with_item)
+    checkout_info = fetch_checkout_info(checkout_with_item, checkout_lines, manager)
+
+    # when
+    order = create_order_from_checkout(
+        checkout_info=checkout_info,
+        manager=manager,
+        user=None,
+        app=app,
+    )
+
+    # then
+    assert order.gift_message == "Happy birthday!"
+    assert order.gift_card_type == GiftCardType.BIRTHDAY
 
 
 @override_settings(LANGUAGE_CODE="fr")

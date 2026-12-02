@@ -18,6 +18,7 @@ from measurement.measures import Weight
 from ..app.models import App
 from ..channel.models import Channel
 from ..core.db.fields import MoneyField, TaxedMoneyField
+from ..core.gift import GiftCardType
 from ..core.models import ModelWithExternalReference, ModelWithMetadata
 from ..core.taxes import TAX_ERROR_FIELD_LENGTH
 from ..core.units import WeightUnits
@@ -378,6 +379,10 @@ class Order(ModelWithMetadata, ModelWithExternalReference):
     gift_cards = models.ManyToManyField(GiftCard, blank=True, related_name="orders")
     display_gross_prices = models.BooleanField(default=True)
     customer_note = models.TextField(blank=True, default="")
+    gift_message = models.CharField(max_length=300, blank=True, default="")
+    gift_card_type = models.CharField(
+        max_length=32, blank=True, default="", choices=GiftCardType.choices
+    )
     weight = MeasurementField(
         measurement=Weight,
         unit_choices=WeightUnits.CHOICES,

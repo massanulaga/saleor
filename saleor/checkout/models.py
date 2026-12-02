@@ -18,6 +18,7 @@ from prices import Money
 
 from ..channel.models import Channel
 from ..core.db.fields import MoneyField, TaxedMoneyField
+from ..core.gift import GiftCardType
 from ..core.models import ModelWithMetadata
 from ..core.taxes import TAX_ERROR_FIELD_LENGTH, zero_money
 from ..core.utils.json_serializer import CustomJsonEncoder
@@ -176,6 +177,10 @@ class Checkout(models.Model):
         on_delete=models.SET_NULL,
     )
     note = models.TextField(blank=True, default="")
+    gift_message = models.CharField(max_length=300, blank=True, default="")
+    gift_card_type = models.CharField(
+        max_length=32, blank=True, default="", choices=GiftCardType.choices
+    )
 
     currency = models.CharField(
         max_length=settings.DEFAULT_CURRENCY_CODE_LENGTH,

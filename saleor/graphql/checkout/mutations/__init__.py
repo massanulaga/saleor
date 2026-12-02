@@ -9,6 +9,7 @@ from .checkout_customer_note_update import CheckoutCustomerNoteUpdate
 from .checkout_delete import CheckoutDelete
 from .checkout_delivery_method_update import CheckoutDeliveryMethodUpdate
 from .checkout_email_update import CheckoutEmailUpdate
+from .checkout_gift_message_update import CheckoutGiftMessageUpdate
 from .checkout_language_code_update import CheckoutLanguageCodeUpdate
 from .checkout_lines_add import CheckoutLinesAdd
 from .checkout_lines_delete import CheckoutLinesDelete
@@ -27,6 +28,7 @@ __all__ = [
     "CheckoutCustomerAttach",
     "CheckoutCustomerDetach",
     "CheckoutCustomerNoteUpdate",
+    "CheckoutGiftMessageUpdate",
     "CheckoutDelete",
     "CheckoutDeliveryMethodUpdate",
     "CheckoutEmailUpdate",

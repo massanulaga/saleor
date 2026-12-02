@@ -291,6 +291,8 @@ def _process_user_data_for_order(checkout_info: "CheckoutInfo", manager):
         "user_email": checkout_info.get_customer_email(),
         "billing_address": billing_address,
         "customer_note": checkout_info.checkout.note,
+        "gift_message": checkout_info.checkout.gift_message,
+        "gift_card_type": checkout_info.checkout.gift_card_type,
     }
 
 

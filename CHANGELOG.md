@@ -54,6 +54,7 @@ All notable, unreleased changes to this project will be documented in this file.
 
 ### GraphQL API
 
+- Added `giftMessage` and `giftCardType` fields to the `Checkout` and `Order` types, and the `checkoutGiftMessageUpdate` mutation to set or clear them on an open checkout. The gift message is up to 300 characters with no line breaks, and the gift card type is one of `BIRTHDAY`, `NEW_BORN`, `CELEBRATION` or `WEDDING`. The values are copied to the order when the checkout is completed. Completed checkouts are deleted, so the mutation returns `NOT_FOUND` for them.
 - Added the `wishlist` query, returning the authenticated customer's saved product variants, and the `wishlistItemAdd` and `wishlistItemRemove` mutations to save and remove a variant. Adding a variant that is already saved returns the existing item.
 - Added the `User.wishlist` field, letting staff with the `MANAGE_USERS` permission read the products a customer saved to their wishlist. The field is read-only: staff cannot change a customer's wishlist, and the customer cannot read it through `User.wishlist`.
 - Added `stockAvailability` and `stocks` filters to the `productVariants` query `where` input, allowing variants to be filtered by their stock status and stock quantity for a given channel - #17689 by @ayesha-waris
