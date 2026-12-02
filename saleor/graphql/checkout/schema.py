@@ -29,6 +29,7 @@ from .mutations import (
     CheckoutDelete,
     CheckoutDeliveryMethodUpdate,
     CheckoutEmailUpdate,
+    CheckoutGiftMessageUpdate,
     CheckoutLanguageCodeUpdate,
     CheckoutLinesAdd,
     CheckoutLinesDelete,
@@ -132,6 +133,7 @@ class CheckoutMutations(graphene.ObjectType):
     checkout_customer_attach = CheckoutCustomerAttach.Field()
     checkout_customer_detach = CheckoutCustomerDetach.Field()
     checkout_customer_note_update = CheckoutCustomerNoteUpdate.Field()
+    checkout_gift_message_update = CheckoutGiftMessageUpdate.Field()
     checkout_delete = CheckoutDelete.Field()
     checkout_email_update = CheckoutEmailUpdate.Field()
     checkout_lines_delete = CheckoutLinesDelete.Field()

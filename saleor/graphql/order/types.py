@@ -72,12 +72,14 @@ from ..app.types import App
 from ..channel.dataloaders.by_order import ChannelByOrderIdLoader
 from ..channel.dataloaders.by_self import ChannelByIdLoader
 from ..channel.types import Channel
+from ..checkout.enums import GiftCardTypeEnum
 from ..checkout.utils import prevent_sync_event_circular_query
 from ..core.connection import CountableConnection
 from ..core.context import ChannelContext
 from ..core.descriptions import (
     ADDED_IN_322,
     ADDED_IN_323,
+    ADDED_IN_324,
     DEPRECATED_IN_3X_INPUT,
     DEPRECATED_LEGACY_PAYMENTS,
     PREVIEW_FEATURE,
@@ -1812,6 +1814,14 @@ class Order(SyncWebhookControlContextModelObjectType[ModelObjectType[models.Orde
         required=True,
         description="Additional information provided by the customer about the order.",
     )
+    gift_message = graphene.String(
+        required=True,
+        description="The gift message left by the customer." + ADDED_IN_324,
+    )
+    gift_card_type = graphene.Field(
+        GiftCardTypeEnum,
+        description="The gift card type chosen by the customer." + ADDED_IN_324,
+    )
     weight = graphene.Field(Weight, required=True, description="Weight of the order.")
     redirect_url = graphene.String(
         description="URL to which user should be redirected after order is placed."
@@ -2834,6 +2844,14 @@ class Order(SyncWebhookControlContextModelObjectType[ModelObjectType[models.Orde
             .load(root.node.id)
             .then(lambda lines: any(line.is_shipping_required for line in lines))
         )
+
+    @staticmethod
+    def resolve_gift_message(root: SyncWebhookControlContext[models.Order], _info):
+        return root.node.gift_message
+
+    @staticmethod
+    def resolve_gift_card_type(root: SyncWebhookControlContext[models.Order], _info):
+        return root.node.gift_card_type or None
 
     @staticmethod
     def resolve_gift_cards(root: SyncWebhookControlContext[models.Order], info):

@@ -10950,6 +10950,20 @@ type Checkout implements Node & ObjectWithMetadata @doc(category: "Checkout") {
   customerNote: String!
 
   """
+  The gift message for the checkout.
+  
+  Added in Saleor 3.24.
+  """
+  giftMessage: String!
+
+  """
+  The gift card type for the checkout.
+  
+  Added in Saleor 3.24.
+  """
+  giftCardType: GiftCardType
+
+  """
   The total discount applied to the checkout. Note: Only discount created via voucher are included in this field.
   """
   discount: Money
@@ -11123,6 +11137,18 @@ type Checkout implements Node & ObjectWithMetadata @doc(category: "Checkout") {
 
   """List of problems with the checkout."""
   problems: [CheckoutProblem!]
+}
+
+"""
+Gift card type shown with a gift message.
+
+Added in Saleor 3.24.
+"""
+enum GiftCardType @doc(category: "Checkout") {
+  BIRTHDAY
+  NEW_BORN
+  CELEBRATION
+  WEDDING
 }
 
 """
@@ -12221,6 +12247,20 @@ type Order implements Node & ObjectWithMetadata @doc(category: "Orders") {
 
   """Additional information provided by the customer about the order."""
   customerNote: String!
+
+  """
+  The gift message left by the customer.
+  
+  Added in Saleor 3.24.
+  """
+  giftMessage: String!
+
+  """
+  The gift card type chosen by the customer.
+  
+  Added in Saleor 3.24.
+  """
+  giftCardType: GiftCardType
 
   """Weight of the order."""
   weight: Weight!
@@ -21592,6 +21632,22 @@ type Mutation {
     """The checkout's ID."""
     id: ID!
   ): CheckoutCustomerNoteUpdate @doc(category: "Checkout") @webhookEventsInfo(asyncEvents: [CHECKOUT_UPDATED], syncEvents: [])
+
+  """
+  Sets or clears the gift message and gift card type on an open checkout.
+  
+  Added in Saleor 3.24.
+  
+  Triggers the following webhook events:
+  - CHECKOUT_UPDATED (async): A checkout was updated.
+  """
+  checkoutGiftMessageUpdate(
+    """The checkout's ID."""
+    id: ID!
+
+    """Fields to set or clear on the checkout."""
+    input: CheckoutGiftMessageUpdateInput!
+  ): CheckoutGiftMessageUpdate @doc(category: "Checkout") @webhookEventsInfo(asyncEvents: [CHECKOUT_UPDATED], syncEvents: [])
 
   """
   Deletes a checkout.
@@ -31884,6 +31940,31 @@ type CheckoutCustomerNoteUpdate @doc(category: "Checkout") @webhookEventsInfo(as
   checkout: Checkout
   checkoutErrors: [CheckoutError!]! @deprecated(reason: "Use `errors` field instead.")
   errors: [CheckoutError!]!
+}
+
+"""
+Sets or clears the gift message and gift card type on an open checkout.
+
+Added in Saleor 3.24.
+
+Triggers the following webhook events:
+- CHECKOUT_UPDATED (async): A checkout was updated.
+"""
+type CheckoutGiftMessageUpdate @doc(category: "Checkout") @webhookEventsInfo(asyncEvents: [CHECKOUT_UPDATED], syncEvents: []) {
+  """An updated checkout."""
+  checkout: Checkout
+  checkoutErrors: [CheckoutError!]! @deprecated(reason: "Use `errors` field instead.")
+  errors: [CheckoutError!]!
+}
+
+input CheckoutGiftMessageUpdateInput {
+  """
+  Gift message, up to 300 characters with no line breaks. Null or an empty string clears it. Omit to keep the current value.
+  """
+  giftMessage: String
+
+  """Gift card type. Null clears it. Omit to keep the current value."""
+  giftCardType: GiftCardType
 }
 
 """

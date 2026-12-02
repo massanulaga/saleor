@@ -46,6 +46,7 @@ from ..core.connection import CountableConnection
 from ..core.context import ChannelContext
 from ..core.descriptions import (
     ADDED_IN_323,
+    ADDED_IN_324,
     DEPRECATED_LEGACY_PAYMENTS,
     PREVIEW_FEATURE,
 )
@@ -101,7 +102,11 @@ from .dataloaders.checkout_delivery import (
     CheckoutDeliveriesOnlyValidByCheckoutIdAndWebhookSyncLoader,
     CheckoutDeliveryByIdLoader,
 )
-from .enums import CheckoutAuthorizeStatusEnum, CheckoutChargeStatusEnum
+from .enums import (
+    CheckoutAuthorizeStatusEnum,
+    CheckoutChargeStatusEnum,
+    GiftCardTypeEnum,
+)
 from .utils import prevent_sync_event_circular_query
 
 if TYPE_CHECKING:
@@ -618,6 +623,14 @@ class Checkout(SyncWebhookControlContextModelObjectType[models.Checkout]):
     customer_note = graphene.String(
         required=True, description="The customer note for the checkout. "
     )
+    gift_message = graphene.String(
+        required=True,
+        description="The gift message for the checkout." + ADDED_IN_324,
+    )
+    gift_card_type = graphene.Field(
+        GiftCardTypeEnum,
+        description="The gift card type for the checkout." + ADDED_IN_324,
+    )
     discount = graphene.Field(
         Money,
         description=(
@@ -899,6 +912,18 @@ class Checkout(SyncWebhookControlContextModelObjectType[models.Checkout]):
         root: SyncWebhookControlContext[models.Checkout], _info: ResolveInfo
     ):
         return root.node.note
+
+    @staticmethod
+    def resolve_gift_message(
+        root: SyncWebhookControlContext[models.Checkout], _info: ResolveInfo
+    ):
+        return root.node.gift_message
+
+    @staticmethod
+    def resolve_gift_card_type(
+        root: SyncWebhookControlContext[models.Checkout], _info: ResolveInfo
+    ):
+        return root.node.gift_card_type or None
 
     @staticmethod
     def resolve_created(
