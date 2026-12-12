@@ -15,6 +15,7 @@ from ..core.context import ChannelContext, ChannelQsContext
 from ..core.descriptions import (
     ADDED_IN_322,
     ADDED_IN_323,
+    ADDED_IN_324,
     DEFAULT_DEPRECATION_REASON,
     DEPRECATED_IN_3X_INPUT,
 )
@@ -85,6 +86,11 @@ from .mutations import (
     ProductVariantReorder,
     ProductVariantSetDefault,
     ProductVariantUpdate,
+    QuestionAnswer,
+    QuestionAsk,
+    QuestionHide,
+    QuestionPublish,
+    QuestionUnhide,
     VariantMediaAssign,
     VariantMediaUnassign,
 )
@@ -112,6 +118,7 @@ from .resolvers import (
     resolve_collection_by_translated_slug,
     resolve_collections,
     resolve_product,
+    resolve_product_questions,
     resolve_product_type_by_id,
     resolve_product_types,
     resolve_product_variants,
@@ -134,6 +141,7 @@ from .types import (
     CollectionCountableConnection,
     Product,
     ProductCountableConnection,
+    ProductQuestion,
     ProductType,
     ProductTypeCountableConnection,
     ProductVariant,
@@ -152,6 +160,20 @@ class ProductQueries(graphene.ObjectType):
             description="Filter categories by the nesting level in the category tree.",
         ),
         description="List of the shop's categories.",
+        doc_category=DOC_CATEGORY_PRODUCTS,
+    )
+    product_questions = BaseField(
+        NonNullList(ProductQuestion),
+        product_id=graphene.Argument(
+            graphene.ID,
+            required=True,
+            description="ID of the product the questions belong to.",
+        ),
+        description=(
+            "List of questions asked about a product. Shoppers see only published "
+            "questions; staff with the manage products permission see every status."
+            f"{ADDED_IN_324}"
+        ),
         doc_category=DOC_CATEGORY_PRODUCTS,
     )
     category = BaseField(
@@ -450,6 +472,10 @@ class ProductQueries(graphene.ObjectType):
         return create_connection_slice(qs, info, kwargs, CollectionCountableConnection)
 
     @staticmethod
+    def resolve_product_questions(_root, info: ResolveInfo, *, product_id):
+        return resolve_product_questions(info, product_id)
+
+    @staticmethod
     @traced_resolver
     def resolve_product(
         _root,
@@ -696,6 +722,11 @@ class ProductMutations(graphene.ObjectType):
     product_media_create = ProductMediaCreate.Field()
     product_variant_reorder = ProductVariantReorder.Field()
     product_media_delete = ProductMediaDelete.Field()
+    question_ask = QuestionAsk.Field()
+    question_answer = QuestionAnswer.Field()
+    question_publish = QuestionPublish.Field()
+    question_hide = QuestionHide.Field()
+    question_unhide = QuestionUnhide.Field()
     product_media_bulk_delete = ProductMediaBulkDelete.Field()
     product_media_reorder = ProductMediaReorder.Field()
     product_media_translate = ProductMediaTranslate.Field()

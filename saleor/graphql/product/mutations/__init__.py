@@ -15,6 +15,11 @@ from .product import (
     ProductMediaReorder,
     ProductMediaUpdate,
     ProductUpdate,
+    QuestionAnswer,
+    QuestionAsk,
+    QuestionHide,
+    QuestionPublish,
+    QuestionUnhide,
 )
 from .product_type import ProductTypeCreate, ProductTypeDelete, ProductTypeUpdate
 from .product_variant import (
@@ -28,6 +33,11 @@ from .product_variant import (
 )
 
 __all__ = [
+    "QuestionAnswer",
+    "QuestionAsk",
+    "QuestionHide",
+    "QuestionPublish",
+    "QuestionUnhide",
     "ProductTypeCreate",
     "ProductTypeUpdate",
     "ProductTypeDelete",
