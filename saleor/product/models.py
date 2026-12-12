@@ -783,3 +783,49 @@ class CollectionTranslation(SeoModelTranslationWithSlug):
             }
         )
         return translated_keys
+
+
+class ProductQuestion(models.Model):
+    STATUS_WAITING = "waiting"
+    STATUS_PUBLISHED = "published"
+    STATUS_HIDDEN = "hidden"
+    STATUS_CHOICES = [
+        (STATUS_WAITING, "Waiting"),
+        (STATUS_PUBLISHED, "Published"),
+        (STATUS_HIDDEN, "Hidden"),
+    ]
+
+    product = models.ForeignKey(
+        "Product", related_name="questions", on_delete=models.CASCADE
+    )
+    asker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="product_questions",
+        on_delete=models.CASCADE,
+    )
+    text = models.CharField(max_length=500)
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default=STATUS_WAITING
+    )
+    answer = models.TextField(blank=True, default="")
+    answered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="answered_product_questions",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("created_at",)
+        indexes = [
+            models.Index(
+                fields=["product", "status", "created_at"],
+                name="productquestion_prod_stat_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.text[:50]

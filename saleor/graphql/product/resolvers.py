@@ -377,3 +377,16 @@ def resolve_variant_attribute(root: ChannelContext[models.ProductVariant], info,
         .load((root.node.id, slug))
         .then(with_assigned_attribute_data)
     )
+
+
+def resolve_product_questions(info: ResolveInfo, product_id: str):
+    _, product_pk = from_global_id_or_error(product_id, "Product")
+    requestor = get_user_or_app_from_context(info.context)
+    queryset = (
+        models.ProductQuestion.objects.using(get_database_connection_name(info.context))
+        .filter(product_id=product_pk)
+        .select_related("asker")
+    )
+    if not has_one_of_permissions(requestor, [ProductPermissions.MANAGE_PRODUCTS]):
+        queryset = queryset.filter(status=models.ProductQuestion.STATUS_PUBLISHED)
+    return queryset
