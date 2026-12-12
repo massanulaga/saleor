@@ -10,7 +10,11 @@ from ...product.models import ALL_PRODUCTS_PERMISSIONS
 from ..channel.dataloaders.by_self import ChannelBySlugLoader
 from ..channel.utils import get_default_channel_slug_or_graphql_error
 from ..core import ResolveInfo
-from ..core.connection import create_connection_slice, filter_connection_queryset
+from ..core.connection import (
+    connection_from_queryset_slice,
+    create_connection_slice,
+    filter_connection_queryset,
+)
 from ..core.context import ChannelContext, ChannelQsContext
 from ..core.descriptions import (
     ADDED_IN_322,
@@ -20,7 +24,7 @@ from ..core.descriptions import (
     DEPRECATED_IN_3X_INPUT,
 )
 from ..core.doc_category import DOC_CATEGORY_PRODUCTS
-from ..core.enums import LanguageCodeEnum, ReportingPeriod
+from ..core.enums import LanguageCodeEnum, OrderDirection, ReportingPeriod
 from ..core.fields import (
     BaseField,
     ConnectionField,
@@ -124,6 +128,7 @@ from .resolvers import (
     resolve_product_variants,
     resolve_products,
     resolve_report_product_sales,
+    resolve_staff_product_questions,
     resolve_variant,
 )
 from .sorters import (
@@ -142,6 +147,8 @@ from .types import (
     Product,
     ProductCountableConnection,
     ProductQuestion,
+    ProductQuestionCountableConnection,
+    ProductQuestionStatus,
     ProductType,
     ProductTypeCountableConnection,
     ProductVariant,
@@ -174,6 +181,19 @@ class ProductQueries(graphene.ObjectType):
             "questions; staff with the manage products permission see every status."
             f"{ADDED_IN_324}"
         ),
+        doc_category=DOC_CATEGORY_PRODUCTS,
+    )
+    staff_product_questions = ConnectionField(
+        ProductQuestionCountableConnection,
+        status=graphene.Argument(
+            ProductQuestionStatus,
+            description="Only questions with this status. Omit to list every status.",
+        ),
+        description=(
+            "List of questions asked about any product, newest first. Available only "
+            f"to staff with the manage products permission.{ADDED_IN_324}"
+        ),
+        permissions=[ProductPermissions.MANAGE_PRODUCTS],
         doc_category=DOC_CATEGORY_PRODUCTS,
     )
     category = BaseField(
@@ -474,6 +494,28 @@ class ProductQueries(graphene.ObjectType):
     @staticmethod
     def resolve_product_questions(_root, info: ResolveInfo, *, product_id):
         return resolve_product_questions(info, product_id)
+
+    @staticmethod
+    def resolve_staff_product_questions(_root, info: ResolveInfo, **kwargs):
+        # The model's default ordering would override the newest-first queryset in
+        # create_connection_slice, so the sort is passed explicitly to the slicer.
+        qs = resolve_staff_product_questions(
+            info, kwargs.get("status"), last="last" in kwargs
+        )
+        args = {
+            **kwargs,
+            "sort_by": {
+                "field": ["created_at", "pk"],
+                "direction": OrderDirection.DESC,
+            },
+        }
+        return connection_from_queryset_slice(
+            qs,
+            args,
+            ProductQuestionCountableConnection,
+            ProductQuestionCountableConnection.Edge,
+            graphene.relay.PageInfo,
+        )
 
     @staticmethod
     @traced_resolver

@@ -3,6 +3,8 @@ import graphene
 from ....permission.enums import ProductPermissions
 from ....product import models
 from ...core import ResolveInfo
+from ...core.connection import CountableConnection
+from ...core.context import ChannelContext
 from ...core.descriptions import ADDED_IN_324
 from ...core.doc_category import DOC_CATEGORY_PRODUCTS
 from ...core.fields import PermissionsField
@@ -15,6 +17,12 @@ def _user_type():
     from ...account.types import User
 
     return User
+
+
+def _product_type():
+    from .products import Product
+
+    return Product
 
 
 class ProductQuestionStatus(graphene.Enum):
@@ -50,6 +58,11 @@ class ProductQuestion(ModelObjectType[models.ProductQuestion]):
         permissions=[ProductPermissions.MANAGE_PRODUCTS],
     )
     created_at = DateTime(required=True, description="When the question was submitted.")
+    product = graphene.Field(
+        lambda: _product_type(),
+        required=True,
+        description=f"The product the question was asked about.{ADDED_IN_324}",
+    )
 
     class Meta:
         description = (
@@ -74,3 +87,16 @@ class ProductQuestion(ModelObjectType[models.ProductQuestion]):
     @staticmethod
     def resolve_asker(root: models.ProductQuestion, _info: ResolveInfo):
         return root.asker
+
+    @staticmethod
+    def resolve_product(root: models.ProductQuestion, _info: ResolveInfo):
+        return ChannelContext(node=root.product, channel_slug=None)
+
+
+class ProductQuestionCountableConnection(CountableConnection):
+    class Meta:
+        doc_category = DOC_CATEGORY_PRODUCTS
+        node = ProductQuestion
+        description = (
+            f"Represents a connection to a list of product questions.{ADDED_IN_324}"
+        )

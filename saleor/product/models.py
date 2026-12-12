@@ -825,6 +825,10 @@ class ProductQuestion(models.Model):
                 fields=["product", "status", "created_at"],
                 name="productquestion_prod_stat_idx",
             ),
+            models.Index(
+                fields=["status", "created_at"],
+                name="productq_stat_created_idx",
+            ),
         ]
 
     def __str__(self) -> str:
