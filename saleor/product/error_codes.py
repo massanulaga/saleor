@@ -23,6 +23,7 @@ class ProductErrorCode(Enum):
     INVALID_FILE_TYPE = "invalid_file_type"
     UNSUPPORTED_MIME_TYPE = "unsupported_mime_type"
     FILE_SIZE_LIMIT_EXCEEDED = "file_size_limit_exceeded"
+    WAITING_QUESTIONS_LIMIT_REACHED = "waiting_questions_limit_reached"
 
 
 class CollectionErrorCode(Enum):
