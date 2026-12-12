@@ -348,6 +348,34 @@ type Query {
   ): [ProductQuestion!] @doc(category: "Products")
 
   """
+  List of questions asked about any product, newest first. Available only to staff with the manage products permission.
+  
+  Added in Saleor 3.24.
+  
+  Requires one of the following permissions: MANAGE_PRODUCTS.
+  """
+  staffProductQuestions(
+    """Only questions with this status. Omit to list every status."""
+    status: ProductQuestionStatus
+
+    """Return the elements in the list that come before the specified cursor."""
+    before: String
+
+    """Return the elements in the list that come after the specified cursor."""
+    after: String
+
+    """
+    Retrieve the first n elements from the list. Note that the system only allows fetching a maximum of 100 objects in a single query.
+    """
+    first: Int
+
+    """
+    Retrieve the last n elements from the list. Note that the system only allows fetching a maximum of 100 objects in a single query.
+    """
+    last: Int
+  ): ProductQuestionCountableConnection @doc(category: "Products")
+
+  """
   Look up a category by ID, slug or external reference. If slugLanguageCode is provided, category will be fetched by slug translation.
   """
   category(
@@ -16003,12 +16031,43 @@ type ProductQuestion @doc(category: "Products") {
 
   """When the question was submitted."""
   createdAt: DateTime!
+
+  """
+  The product the question was asked about. Visible only to staff with the manage products permission.
+  
+  Added in Saleor 3.24.
+  
+  Requires one of the following permissions: MANAGE_PRODUCTS.
+  """
+  product: Product
 }
 
 enum ProductQuestionStatus {
   WAITING
   PUBLISHED
   HIDDEN
+}
+
+"""
+Represents a connection to a list of product questions.
+
+Added in Saleor 3.24.
+"""
+type ProductQuestionCountableConnection @doc(category: "Products") {
+  """Pagination data for this connection."""
+  pageInfo: PageInfo!
+  edges: [ProductQuestionCountableEdge!]!
+
+  """A total count of items in the collection."""
+  totalCount: Int
+}
+
+type ProductQuestionCountableEdge @doc(category: "Products") {
+  """The item at the end of the edge."""
+  node: ProductQuestion!
+
+  """A cursor for use in pagination."""
+  cursor: String!
 }
 
 input CollectionFilterInput @doc(category: "Products") {

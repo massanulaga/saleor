@@ -390,3 +390,17 @@ def resolve_product_questions(info: ResolveInfo, product_id: str):
     if not has_one_of_permissions(requestor, [ProductPermissions.MANAGE_PRODUCTS]):
         queryset = queryset.filter(status=models.ProductQuestion.STATUS_PUBLISHED)
     return queryset
+
+
+def resolve_staff_product_questions(
+    info: ResolveInfo, status: str | None, last: bool = False
+):
+    ordering = ("created_at", "pk") if last else ("-created_at", "-pk")
+    queryset = (
+        models.ProductQuestion.objects.using(get_database_connection_name(info.context))
+        .select_related("product", "asker")
+        .order_by(*ordering)
+    )
+    if status:
+        queryset = queryset.filter(status=status)
+    return queryset

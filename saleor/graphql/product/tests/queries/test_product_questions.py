@@ -137,3 +137,58 @@ def test_product_questions_asker_first_name_null_when_empty(
     # then
     content = get_graphql_content(response)
     assert content["data"]["productQuestions"][0]["askerFirstName"] is None
+
+
+QUERY_PRODUCT_QUESTION_PRODUCT = """
+    query ProductQuestions($productId: ID!) {
+        productQuestions(productId: $productId) {
+            product {
+                id
+            }
+        }
+    }
+"""
+
+
+def test_product_questions_product_rejects_shopper(
+    user_api_client, product, customer_user
+):
+    # given
+    _create_question(
+        product, customer_user, "Published?", models.ProductQuestion.STATUS_PUBLISHED
+    )
+    product_id = graphene.Node.to_global_id("Product", product.pk)
+
+    # when
+    response = user_api_client.post_graphql(
+        QUERY_PRODUCT_QUESTION_PRODUCT, {"productId": product_id}
+    )
+
+    # then
+    content = get_graphql_content(response, ignore_errors=True)
+    assert content["errors"][0]["extensions"]["exception"]["code"] == (
+        "PermissionDenied"
+    )
+    assert content["data"]["productQuestions"][0]["product"] is None
+
+
+def test_product_questions_product_rejects_anonymous(
+    api_client, product, customer_user
+):
+    # given
+    _create_question(
+        product, customer_user, "Published?", models.ProductQuestion.STATUS_PUBLISHED
+    )
+    product_id = graphene.Node.to_global_id("Product", product.pk)
+
+    # when
+    response = api_client.post_graphql(
+        QUERY_PRODUCT_QUESTION_PRODUCT, {"productId": product_id}
+    )
+
+    # then
+    content = get_graphql_content(response, ignore_errors=True)
+    assert content["errors"][0]["extensions"]["exception"]["code"] == (
+        "PermissionDenied"
+    )
+    assert content["data"]["productQuestions"][0]["product"] is None
