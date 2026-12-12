@@ -58,10 +58,13 @@ class ProductQuestion(ModelObjectType[models.ProductQuestion]):
         permissions=[ProductPermissions.MANAGE_PRODUCTS],
     )
     created_at = DateTime(required=True, description="When the question was submitted.")
-    product = graphene.Field(
+    product = PermissionsField(
         lambda: _product_type(),
-        required=True,
-        description=f"The product the question was asked about.{ADDED_IN_324}",
+        description=(
+            "The product the question was asked about. Visible only to staff with "
+            f"the manage products permission.{ADDED_IN_324}"
+        ),
+        permissions=[ProductPermissions.MANAGE_PRODUCTS],
     )
 
     class Meta:

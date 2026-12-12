@@ -189,3 +189,32 @@ def test_staff_product_questions_rejects_anonymous(api_client, staff_questions_s
         "PermissionDenied"
     )
     assert content["data"]["staffProductQuestions"] is None
+
+
+def test_staff_product_questions_paginates_last_newest_first(
+    staff_api_client,
+    permission_manage_products,
+    staff_questions_setup,
+):
+    # given
+    staff_api_client.user.user_permissions.add(permission_manage_products)
+    query = """
+        query {
+            staffProductQuestions(last: 2) {
+                pageInfo { hasPreviousPage hasNextPage }
+                edges { node { text } }
+            }
+        }
+    """
+
+    # when
+    response = staff_api_client.post_graphql(query)
+
+    # then
+    connection = get_graphql_content(response)["data"]["staffProductQuestions"]
+    assert [edge["node"]["text"] for edge in connection["edges"]] == [
+        "Middle?",
+        "Oldest?",
+    ]
+    assert connection["pageInfo"]["hasPreviousPage"] is True
+    assert connection["pageInfo"]["hasNextPage"] is False

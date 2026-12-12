@@ -16033,11 +16033,13 @@ type ProductQuestion @doc(category: "Products") {
   createdAt: DateTime!
 
   """
-  The product the question was asked about.
+  The product the question was asked about. Visible only to staff with the manage products permission.
   
   Added in Saleor 3.24.
+  
+  Requires one of the following permissions: MANAGE_PRODUCTS.
   """
-  product: Product!
+  product: Product
 }
 
 enum ProductQuestionStatus {
