@@ -9,7 +9,12 @@ from ....site import PasswordLoginMode
 from ....site.models import DEFAULT_LIMIT_QUANTITY_PER_CHECKOUT
 from ....webhook.event_types import WebhookEventAsyncType
 from ...core import ResolveInfo
-from ...core.descriptions import ADDED_IN_322, ADDED_IN_323, DEPRECATED_IN_3X_INPUT
+from ...core.descriptions import (
+    ADDED_IN_322,
+    ADDED_IN_323,
+    ADDED_IN_324,
+    DEPRECATED_IN_3X_INPUT,
+)
 from ...core.doc_category import DOC_CATEGORY_SHOP
 from ...core.enums import WeightUnitsEnum
 from ...core.mutations import BaseMutation
@@ -84,9 +89,20 @@ class ShopSettingsInput(graphene.InputObjectType):
             "`STOREFRONT_TRAFFIC_NOT_ALLOWED` error code." + ADDED_IN_323
         ),
     )
+    announcement_bar_enabled = graphene.Boolean(
+        description=(
+            "Determines whether the shop announcement bar is shown on the storefront. "
+            "The bar is shown only when this is enabled and the message is not empty."
+            + ADDED_IN_324
+        ),
+    )
+    announcement_bar_message = graphene.String(
+        description=(
+            "Text of the shop announcement bar, up to 255 characters. "
+            "Set to an empty string to show no message." + ADDED_IN_324
+        ),
+    )
     metadata = common_types.NonNullList(
-        MetadataInput,
-        description="Shop public metadata. "
         f"{MetadataInputDescription.PUBLIC_METADATA_INPUT}",
         required=False,
     )
@@ -238,8 +254,18 @@ class ShopSettingsUpdate(BaseMutation):
                         )
                     }
                 )
-            if not new_value:
-                data["limit_quantity_per_checkout"] = None
+        if "announcement_bar_message" in data:
+            if data["announcement_bar_message"] is None:
+                data["announcement_bar_message"] = ""
+            elif len(data["announcement_bar_message"]) > 255:
+                raise ValidationError(
+                    {
+                        "announcement_bar_message": ValidationError(
+                            "Announcement message cannot exceed 255 characters.",
+                            code=ShopErrorCode.INVALID.value,
+                        )
+                    }
+                )
 
         return data
 

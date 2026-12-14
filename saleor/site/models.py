@@ -79,6 +79,10 @@ class SiteSettings(ModelWithMetadata):
         default=False,
         db_default=False,
     )
+    announcement_bar_enabled = models.BooleanField(default=False, db_default=False)
+    announcement_bar_message = models.CharField(
+        max_length=255, blank=True, default="", db_default=""
+    )
 
     # Duration in minutes
     reserve_stock_duration_anonymous_user = models.IntegerField(blank=True, null=True)
