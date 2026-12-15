@@ -103,6 +103,8 @@ class ShopSettingsInput(graphene.InputObjectType):
         ),
     )
     metadata = common_types.NonNullList(
+        MetadataInput,
+        description="Shop public metadata. "
         f"{MetadataInputDescription.PUBLIC_METADATA_INPUT}",
         required=False,
     )
@@ -254,6 +256,8 @@ class ShopSettingsUpdate(BaseMutation):
                         )
                     }
                 )
+            if not new_value:
+                data["limit_quantity_per_checkout"] = None
         if "announcement_bar_message" in data:
             if data["announcement_bar_message"] is None:
                 data["announcement_bar_message"] = ""
