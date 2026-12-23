@@ -946,3 +946,123 @@ def test_shop_settings_update_allow_storefront_traffic_requires_permission(
     assert_no_permission(response)
     site_settings.refresh_from_db(fields=("allow_storefront_traffic",))
     assert site_settings.allow_storefront_traffic is True
+
+
+SHOP_SETTINGS_UPDATE_ANNOUNCEMENT_BAR_MUTATION = """
+    mutation updateSettings($input: ShopSettingsInput!) {
+        shopSettingsUpdate(input: $input) {
+            shop { announcementBarEnabled announcementBarMessage }
+            errors { field message code }
+        }
+    }
+"""
+
+
+def test_shop_settings_update_sets_announcement_bar(
+    staff_api_client, site_settings, permission_manage_settings
+):
+    # given
+    variables = {
+        "input": {
+            "announcementBarEnabled": True,
+            "announcementBarMessage": "Summer sale",
+        }
+    }
+
+    # when
+    response = staff_api_client.post_graphql(
+        SHOP_SETTINGS_UPDATE_ANNOUNCEMENT_BAR_MUTATION,
+        variables,
+        permissions=[permission_manage_settings],
+    )
+    content = get_graphql_content(response)
+
+    # then
+    data = content["data"]["shopSettingsUpdate"]
+    assert data["errors"] == []
+    assert data["shop"]["announcementBarEnabled"] is True
+    assert data["shop"]["announcementBarMessage"] == "Summer sale"
+    site_settings.refresh_from_db()
+    assert site_settings.announcement_bar_enabled is True
+    assert site_settings.announcement_bar_message == "Summer sale"
+
+
+def test_shop_settings_update_announcement_bar_null_message_stored_as_empty(
+    staff_api_client, site_settings, permission_manage_settings
+):
+    # given
+    site_settings.announcement_bar_message = "Old message"
+    site_settings.save(update_fields=["announcement_bar_message"])
+    variables = {"input": {"announcementBarMessage": None}}
+
+    # when
+    response = staff_api_client.post_graphql(
+        SHOP_SETTINGS_UPDATE_ANNOUNCEMENT_BAR_MUTATION,
+        variables,
+        permissions=[permission_manage_settings],
+    )
+    content = get_graphql_content(response)
+
+    # then
+    data = content["data"]["shopSettingsUpdate"]
+    assert data["errors"] == []
+    assert data["shop"]["announcementBarMessage"] == ""
+    site_settings.refresh_from_db()
+    assert site_settings.announcement_bar_message == ""
+
+
+def test_shop_settings_update_announcement_bar_message_too_long(
+    staff_api_client, site_settings, permission_manage_settings
+):
+    # given
+    site_settings.announcement_bar_message = "Kept"
+    site_settings.save(update_fields=["announcement_bar_message"])
+    variables = {"input": {"announcementBarMessage": "x" * 256}}
+
+    # when
+    response = staff_api_client.post_graphql(
+        SHOP_SETTINGS_UPDATE_ANNOUNCEMENT_BAR_MUTATION,
+        variables,
+        permissions=[permission_manage_settings],
+    )
+    content = get_graphql_content(response)
+
+    # then
+    data = content["data"]["shopSettingsUpdate"]
+    assert data["shop"] is None
+    assert data["errors"][0]["field"] == "announcementBarMessage"
+    assert data["errors"][0]["code"] == ShopErrorCode.INVALID.name
+    site_settings.refresh_from_db()
+    assert site_settings.announcement_bar_message == "Kept"
+
+
+@pytest.mark.parametrize(
+    ("_case", "client_fixture"),
+    [
+        ("staff_without_permission", "staff_api_client"),
+        ("anonymous", "api_client"),
+    ],
+)
+def test_shop_settings_update_announcement_bar_requires_permission(
+    _case, client_fixture, request, site_settings
+):
+    # given
+    site_settings.announcement_bar_message = "Kept"
+    site_settings.save(update_fields=["announcement_bar_message"])
+    variables = {
+        "input": {"announcementBarEnabled": True, "announcementBarMessage": "New"}
+    }
+    client = request.getfixturevalue(client_fixture)
+
+    # when
+    response = client.post_graphql(
+        SHOP_SETTINGS_UPDATE_ANNOUNCEMENT_BAR_MUTATION, variables
+    )
+
+    # then
+    assert_no_permission(response)
+    site_settings.refresh_from_db(
+        fields=("announcement_bar_enabled", "announcement_bar_message")
+    )
+    assert site_settings.announcement_bar_enabled is False
+    assert site_settings.announcement_bar_message == "Kept"

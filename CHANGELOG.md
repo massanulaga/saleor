@@ -54,6 +54,7 @@ All notable, unreleased changes to this project will be documented in this file.
 
 ### GraphQL API
 
+- Added shop announcement bar settings: `Shop.announcementBarEnabled` and `Shop.announcementBarMessage` expose the switch and message publicly (off and empty by default). Staff with `MANAGE_SETTINGS` set them through `shopSettingsUpdate` with `announcementBarEnabled` and `announcementBarMessage`; the message is limited to 255 characters.
 - Added product questions: shoppers ask questions on a product with `questionAsk` (at most 5 waiting questions per shopper, text up to 500 characters), and read published questions with `productQuestions(productId:)`, which exposes only the asker's `askerFirstName`. Staff with `MANAGE_PRODUCTS` answer and moderate them with `questionAnswer`, `questionPublish`, `questionHide` and `questionUnhide`, and see every status plus the asker's `asker` field. Added `ProductErrorCode.WAITING_QUESTIONS_LIMIT_REACHED`.
 - Added `staffProductQuestions` query that lists product questions across all products, newest first, optionally filtered by `ProductQuestionStatus`, with each question's `product` and `createdAt`. Requires `MANAGE_PRODUCTS`.
 - Added the `wishlist` query, returning the authenticated customer's saved product variants, and the `wishlistItemAdd` and `wishlistItemRemove` mutations to save and remove a variant. Adding a variant that is already saved returns the existing item.

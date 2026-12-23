@@ -21,6 +21,7 @@ from ..core.context import get_database_connection_name
 from ..core.descriptions import (
     ADDED_IN_322,
     ADDED_IN_323,
+    ADDED_IN_324,
     DEFAULT_DEPRECATION_REASON,
     DEPRECATED_IN_3X_INPUT,
     DEPRECATED_LEGACY_PAYMENTS,
@@ -351,6 +352,21 @@ class Shop(graphene.ObjectType):
         ),
         required=True,
     )
+    announcement_bar_enabled = graphene.Boolean(
+        description=(
+            "Determines whether the shop announcement bar is shown on the storefront. "
+            "The bar is shown only when this is enabled and the message is not empty."
+            + ADDED_IN_324
+        ),
+        required=True,
+    )
+    announcement_bar_message = graphene.String(
+        description=(
+            "Text of the shop announcement bar. Empty when no message is set."
+            + ADDED_IN_324
+        ),
+        required=True,
+    )
     default_weight_unit = WeightUnitsEnum(description="Default weight unit.")
     translation = TranslationField(ShopTranslation, type_name="shop", resolver=None)
     reserve_stock_duration_anonymous_user = PermissionsField(
@@ -639,6 +655,16 @@ class Shop(graphene.ObjectType):
     @load_site_callback
     def resolve_allow_storefront_traffic(_, _info, site):
         return site.settings.allow_storefront_traffic
+
+    @staticmethod
+    @load_site_callback
+    def resolve_announcement_bar_enabled(_, _info, site):
+        return site.settings.announcement_bar_enabled
+
+    @staticmethod
+    @load_site_callback
+    def resolve_announcement_bar_message(_, _info, site):
+        return site.settings.announcement_bar_message
 
     @staticmethod
     @load_site_callback
